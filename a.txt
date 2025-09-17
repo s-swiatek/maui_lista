@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MauiApp2
+{
+    public class Item
+    {
+        public string? Nazwa { get; set; }
+        public int Ilosc { get; set; }
+
+    }
+}
+
+///////////////////////////////////
+
+using System.Collections.ObjectModel;
+
+namespace MauiApp2
+{
+    public partial class MainPage : ContentPage
+    {
+        ObservableCollection<Item> Products { get; set; }
+        public MainPage()
+        {
+            InitializeComponent();
+            Products = new ObservableCollection<Item>();
+            BindingContext = this;
+        }
+
+        private void AddBtn_Clicked(object sender, EventArgs e)
+        {
+            string itemname = additem.Text;
+            if (string.IsNullOrEmpty(itemname))
+                return;
+            additem.Text = "";
+            var existing = Products.FirstOrDefault(p => p.Nazwa.Equals(itemname, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
+            {
+                existing.Ilosc++;
+                Products.Remove(existing);
+                Products.Add(existing);
+            }
+            else
+            {
+                Products.Add(new Item { Nazwa = itemname, Ilosc = 1 });
+            }
+
+            collectionview.ItemsSource = Products;
+        }
+
+        private void DelBtn_Clicked(object sender, EventArgs e)
+        {
+            var selected = collectionview.SelectedItem;
+            Products.Remove((Item)selected);
+        }
+    }
+}
+
+
+///////////////////////////////////
+
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp2.MainPage">
+
+    <Grid HorizontalOptions="Center" 
+          RowDefinitions="*,*,*,*,*" 
+          ColumnDefinitions="*,*" 
+          WidthRequest="300" 
+          HeightRequest="500" 
+          VerticalOptions="Start"
+          Margin="5"> 
+        
+        <Label 
+            Text="Lista zakupów" 
+            Grid.Column="0" 
+            Grid.ColumnSpan="3" 
+            Grid.Row="0" 
+            HorizontalTextAlignment="Center" 
+            FontSize="35" 
+            HeightRequest="60"/>
+        
+        <Entry 
+            x:Name="additem" 
+            WidthRequest="170" 
+            HeightRequest="50" 
+            Grid.Column="0"
+            Grid.Row="1"/>
+        
+        <Button 
+            Clicked="AddBtn_Clicked" 
+            Text="Dodaj" 
+            HeightRequest="50" 
+            Grid.Column="1" 
+            Grid.Row="1"/>
+        
+        <CollectionView 
+            Grid.Column="0" 
+            Grid.ColumnSpan="3"
+            Grid.Row="2" 
+            Grid.RowSpan="2" 
+            x:Name="collectionview" 
+            ItemsSource="{Binding Products}" 
+            BackgroundColor="Lightgray"
+            SelectionMode="Single">
+            
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="*,*" Padding="10">
+                        <Label 
+                            Grid.Column="0" 
+                            Text="{Binding Nazwa}" 
+                            VerticalOptions="Center"/>
+                        <Label 
+                            Grid.Column="1" 
+                            Text="{Binding Ilosc}" 
+                            VerticalOptions="Center" 
+                            HorizontalOptions="End"/>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Button 
+            Clicked="DelBtn_Clicked" 
+            Text="Usuń" HeightRequest="50"
+            Grid.Column="0"
+            Grid.Row="4"
+            Grid.ColumnSpan="4"/>
+        
+    </Grid>
+
+</ContentPage>
